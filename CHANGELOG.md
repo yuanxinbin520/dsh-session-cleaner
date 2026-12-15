@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.4
+
+- **DBX MCP 默认按需加载**。内置 `DBX MCP 工具` 开关的默认片段在 `config` 中增加
+  `toolLoading: on-demand`：不再每轮注入整套 `mcp__dbx__*` 工具定义，而是只注册
+  `mcp__dbx__load_tools` 加载器和工具目录，模型需要时再加载具体工具。默认仍是关闭状态；
+  已保存的 `switches.json` 不会被覆盖。
+- **移除侧栏 → 插件 →「配置开关」标签页入口**。不再向 `plugins.tab` 注册标签，客户端不再
+  注入 `@deepseek-ai/dsh-client-ui-plugin-manager`，`dshhub.capabilities.provides` 去掉
+  `slot:plugins.tab`。配置开关统一从 **设置 → MCP 开关** 进入；页面移除仅供通用标签页
+  使用的「新增开关」表单与 profile 路径展示，保留开启/关闭、查看片段、编辑、删除。
+  `/session-cleaner/api/switches*` 路由和开关引擎保持兼容。
+- 更新 `verify-client-tab.mjs`、`verify-switches.mjs`：断言不再注册 `plugins.tab`、注入与
+  manifest 已清理，以及默认/补丁渲染保留 `toolLoading: on-demand`。
+
 ## 0.2.3
 
 - **新增：设置页独立的「MCP 开关」分区**。在 `settings.section` 注册 `id: mcp-switches`、

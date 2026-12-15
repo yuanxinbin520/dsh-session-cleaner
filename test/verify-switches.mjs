@@ -82,6 +82,7 @@ check('paths resolve under DSH_HOME', paths.patchPath === patchPath && paths.swi
 const initial = listSwitches(options)
 check('defaults: one shipped switch, off', initial.switches.length === 1 && initial.switches[0].id === 'mcp-dbx' && initial.switches[0].enabled === false)
 check('defaults derived rows from the fragment', JSON.stringify(initial.switches[0].rows) === JSON.stringify(['mcp-dbx-global']))
+check('defaults: DBX MCP tools load on demand', initial.switches[0].insert.includes('\n    toolLoading: on-demand\n'))
 check('listing does not touch the patch file', read() === USER_PATCH)
 
 const switchedOn = await setSwitch(options, 'mcp-dbx', true)
@@ -91,6 +92,7 @@ check('on: user lines intact', afterOn.startsWith(USER_PATCH.trimEnd()))
 check('on: block shape', blockShape(afterOn, 'mcp-dbx') === null, blockShape(afterOn, 'mcp-dbx'))
 check('on: disabled row is false', afterOn.includes('- id: mcp-dbx-global\n  disabled: false'))
 check('on: fragment entry nested under insert', afterOn.includes('    - id: mcp-dbx-global\n      name: "@deepseek-ai/dsh-mcp-client"'))
+check('on: rendered config keeps toolLoading on-demand', afterOn.includes('        toolLoading: on-demand\n        command:'))
 check('on: JS expression kept verbatim', afterOn.includes('!!js process.env.USERPROFILE'))
 
 const afterOnBytes = read()
@@ -100,6 +102,7 @@ check('re-applying on is a no-op', read() === afterOnBytes)
 await setSwitch(options, 'mcp-dbx', false)
 const afterOff = read()
 check('off: block kept, row flipped', afterOff.includes('- id: mcp-dbx-global\n  disabled: true'))
+check('off: fragment still has toolLoading on-demand', afterOff.includes('        toolLoading: on-demand\n        command:'))
 check('off: only one managed block', afterOff.split(beginOf('mcp-dbx')).length === 2)
 check('off: user lines intact', afterOff.startsWith(USER_PATCH.trimEnd()))
 

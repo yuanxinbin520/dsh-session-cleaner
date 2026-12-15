@@ -1,17 +1,14 @@
 /**
  * Slot-registration guard for the client bundle.
  *
- * 0.2.3 targets DSH >= 0.3.0-rc.2, which removed 设置 → 内置插件 together with
- * the old `settings.plugins.tab` / `settings.plugin.item` slots. The switch UI
- * now has two entry points over the same store:
+ * 0.2.4 targets DSH >= 0.3.0-rc.2. The switch UI has one entry point:
  *
- *   - one `plugins.tab` contribution (id config-switches, order 70, label
- *     配置开关) for the full manager on the 插件 page;
  *   - one `settings.section` contribution (id mcp-switches, order 80, label
  *     MCP 开关) for the MCP-only page in Settings.
  *
- * This pins both registrations, the MCP classifier and the manifest wiring,
- * and keeps the original session-menu / overlay registrations untouched.
+ * The old 插件 → 配置开关 `plugins.tab` entry is pinned as absent. This also
+ * keeps the MCP classifier, manifest wiring, and session-menu / overlay
+ * registrations verified.
  *
  * It executes the real bundle inside a `vm` context with a `__ModuleLoader__`
  * shim, so a broken factory (bad require, missing export) fails here instead of
@@ -93,16 +90,8 @@ const ctx = {
 exported.apply(ctx)
 
 const of = name => registrations.filter(entry => entry.options.name === name)
-const tabs = of('plugins.tab')
 
-check('registers exactly one plugins.tab page', tabs.length === 1, `found ${tabs.length}`)
-check('page id is stable ("config-switches")', tabs[0]?.options.id === 'config-switches', `id=${JSON.stringify(tabs[0]?.options.id)}`)
-check('page sorts after the shipped inventory (order >= 10)', tabs[0]?.options.order >= 10, `order=${tabs[0]?.options.order}`)
-
-const label = tabs[0]?.options.label
-const text = typeof label === 'function' ? label() : label
-check('tab label is the localized page name', text === '配置开关', `label=${JSON.stringify(text)}`)
-check('page renders a component', typeof tabs[0]?.component === 'function')
+check('no longer registers a plugins.tab page', of('plugins.tab').length === 0, `found ${of('plugins.tab').length}`)
 
 const sections = of('settings.section')
 check('registers exactly one settings.section page', sections.length === 1, `found ${sections.length}`)
@@ -118,7 +107,7 @@ const tree = sections[0]?.component?.()
 const titleNode = tree?.props?.children?.[0]
 const bodyNode = tree?.props?.children?.[1]
 check('settings section renders its own h2 title', titleNode?.type === 'h2' && titleNode.props.children[0] === 'MCP 开关')
-check('settings section reuses SwitchesCard in MCP-only mode', typeof bodyNode?.type === 'function' && bodyNode.props.mcpOnly === true)
+check('settings section renders SwitchesCard directly', typeof bodyNode?.type === 'function' && bodyNode.props.key === 'switches')
 
 const isMcp = exported.__isMcpSwitch
 check('MCP classifier accepts the default DBX switch',
@@ -135,15 +124,15 @@ check('session menu rows still registered', of('sidebar.workspaces.session.menu.
 check('confirmation dialog still registered', of('shell.overlay').length === 1)
 check('no stale 0.1.x settings card registration', of('settings.plugin.item').length === 0)
 check('no removed 0.2.x settings.plugins.tab registration', of('settings.plugins.tab').length === 0)
-check('registers exactly five slot contributions total', registrations.length === 5, `found ${registrations.length}`)
+check('registers exactly four slot contributions total', registrations.length === 4, `found ${registrations.length}`)
 
 const inject = pkg.dsh?.client?.inject ?? []
-check('client inject declares the slots, settings and plugin-manager packages',
-  ['@deepseek-ai/dsh-client-ui-slots', '@deepseek-ai/dsh-client-ui-settings', '@deepseek-ai/dsh-client-ui-plugin-manager']
-    .every(name => inject.includes(name)), `inject=${JSON.stringify(inject)}`)
+check('client inject declares the slots and settings packages only',
+  ['@deepseek-ai/dsh-client-ui-slots', '@deepseek-ai/dsh-client-ui-settings']
+    .every(name => inject.includes(name)) && !inject.includes('@deepseek-ai/dsh-client-ui-plugin-manager'), `inject=${JSON.stringify(inject)}`)
 const provides = pkg.dshhub?.capabilities?.provides ?? []
-check('manifest provides the new slots and drops the removed one',
-  provides.includes('slot:plugins.tab') && provides.includes('slot:settings.section') && !provides.includes('slot:settings.plugins.tab'),
+check('manifest provides settings.section and drops all plugin-tab slots',
+  provides.includes('slot:settings.section') && !provides.includes('slot:plugins.tab') && !provides.includes('slot:settings.plugins.tab'),
   `provides=${JSON.stringify(provides)}`)
 check('compatibility floor is DSH 0.3.0-rc.2', pkg.dsh?.compatibility?.dsh === '>=0.3.0-rc.2', `dsh=${pkg.dsh?.compatibility?.dsh}`)
 

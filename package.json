@@ -1,7 +1,7 @@
 {
   "name": "@beiwen/dsh-session-cleaner",
-  "version": "0.2.3",
-  "description": "DSH 会话管理精简插件：在会话行的“…”菜单里彻底删除会话（含 DSH 没有清理接口的投影缓存）与移动到其他工作区；提供 侧栏 → 插件 → 配置开关 标签页与独立的 设置 → MCP 开关 页面，把补丁片段写进 profile 的 cordis.patch.yml 并可热开关、随时改片段。Thorough session deletion + cross-workspace move, plus hot config switches over the profile patch layer.",
+  "version": "0.2.4",
+  "description": "DSH 会话管理精简插件：在会话行的“…”菜单里彻底删除会话（含 DSH 没有清理接口的投影缓存）与移动到其他工作区；提供独立的 设置 → MCP 开关 页面，把补丁片段写进 profile 的 cordis.patch.yml 并可热开关、随时改片段；内置 DBX MCP 开关默认 toolLoading: on-demand。Thorough session deletion + cross-workspace move, plus a Settings → MCP switches page with hot config switches over the profile patch layer; the built-in DBX switch defaults to on-demand tool loading.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -27,8 +27,7 @@
     "client": {
       "inject": [
         "@deepseek-ai/dsh-client-ui-slots",
-        "@deepseek-ai/dsh-client-ui-settings",
-        "@deepseek-ai/dsh-client-ui-plugin-manager"
+        "@deepseek-ai/dsh-client-ui-settings"
       ],
       "platform": "web"
     },
@@ -42,7 +41,7 @@
   "dshhub": {
     "schemaVersion": 1,
     "displayName": "dsh-session-cleaner",
-    "summary": "会话“…”菜单里的两个操作：彻底删除会话（日志全代次 + 工作区归属 + 归档/收藏标记 + 投影缓存）与跨工作区移动（重写 cwd、原子搬运、打开中的会话不销毁、可回滚）；另带「设置 → MCP 开关」独立页面和「插件 → 配置开关」标签页，把补丁片段热插进 profile 补丁层。",
+    "summary": "会话“…”菜单里的两个操作：彻底删除会话（日志全代次 + 工作区归属 + 归档/收藏标记 + 投影缓存）与跨工作区移动（重写 cwd、原子搬运、打开中的会话不销毁、可回滚）；另带「设置 → MCP 开关」独立页面，把补丁片段热插进 profile 补丁层；内置 DBX MCP 开关默认 toolLoading: on-demand。",
     "categories": [
       "会话管理",
       "Web UI"
@@ -54,7 +53,6 @@
     "capabilities": {
       "provides": [
         "slot:sidebar.workspaces.session.menu.item",
-        "slot:plugins.tab",
         "slot:settings.section",
         "route:/session-cleaner/api"
       ]
