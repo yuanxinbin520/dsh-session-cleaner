@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.3
+
+- **新增：设置页独立的「MCP 开关」分区**。在 `settings.section` 注册 `id: mcp-switches`、
+  `order: 80`、标签「MCP 开关」，入口为 侧栏底部 **设置** → 左侧「**MCP 开关**」。该页只列出
+  MCP 相关开关（id、名称、开关行或片段中含 `mcp`，默认即「DBX MCP 工具」），可直接开启/关闭、
+  查看片段、编辑、删除，复用同一组 `/session-cleaner/api/switches*` 路由；「新增开关」仍在
+  插件页的通用「配置开关」标签页。
+- **修复：配置开关页在 DSH 0.3.0 中不出现**。0.3.0 移除了「设置 → 内置插件」和
+  `settings.plugins.tab` 插槽，改为在侧栏 **插件** 页用 `plugins.tab` 承载其他插件贡献的
+  标签页。客户端注册改用 `plugins.tab`（`id: config-switches`、`order: 70`、标签
+  「配置开关」），入口变为 侧栏 → 插件 →「配置开关」；页面本体与
+  `/session-cleaner/api/switches*` 路由不变。
+- `dsh.client.inject` 同时声明 `@deepseek-ai/dsh-client-ui-plugin-manager` 与
+  `@deepseek-ai/dsh-client-ui-settings`；`dshhub.capabilities.provides` 改为
+  `slot:plugins.tab` 并新增 `slot:settings.section`；兼容范围改为 `dsh >=0.3.0-rc.2`。
+
 ## 0.2.2
 
 - 文档：只保留中文 README（`README.md`），移除英文版与顶部的「中文说明 | English」切换行，

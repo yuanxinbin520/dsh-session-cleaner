@@ -46,7 +46,12 @@ DSH 的工作区归属由会话头行里不可变的 `cwd` 推导，所以只改
 
 ## 配置开关
 
-设置 → **内置插件** →「配置开关」标签页（在「插件列表」「插件市场」之后）是本插件的**配置开关**页。它做一件很小的事：把一段 patch 片段写进当前 profile 的 `cordis.patch.yml`，并随时开关。
+配置开关有两个入口，读写的是同一份开关数据和同一个 `/session-cleaner/api`：
+
+- **设置 → MCP 开关**（设置面板左侧导航）：专注 MCP 的独立页面，只列出 MCP 相关开关（默认 `DBX MCP 工具`），可直接开启/关闭、查看片段、编辑、删除。
+- **侧栏 → 插件 → 配置开关**标签页（在「已安装」之后）：完整管理页，列出全部开关，并可「新增开关」。
+
+它做一件很小的事：把一段 patch 片段写进当前 profile 的 `cordis.patch.yml`，并随时开关。
 
 - **热生效**：profile 补丁层由 DSH 的 HMR 监听（`patchReload: live`），改完约 1 秒内重新组合——不需要重启，也不只是新会话，运行中的会话工具集同样跟着变。
 - **一个开关 = 一段 YAML 片段**：片段以 `- insert:` 或 `- id:` 开头即可；插件自动从片段里的 `id:` 行推导行 id，并在块内加 `- id: <row>` + `disabled: true|false` 覆盖行来表达开/关。片段加了 `id` 时还可以关掉 profile 里任何已有的一行。
@@ -89,11 +94,11 @@ git config --global 'http.https://github.com/.sslBackend' schannel
 （写成全局的 `git config --global http.sslBackend schannel` 也可以），或直接用上面的 npm spec —— 那条
 路径完全不经过 git。
 
-desktop profile 由 Electron 应用独占管理，命令行会拒绝；请用应用内的 **设置 → 插件** 安装（填
+desktop profile 由 Electron 应用独占管理，命令行会拒绝；请用应用内 **插件** 页的「添加插件」安装（填
 `@beiwen/dsh-session-cleaner`，GitHub 不通时把安装源切到中国大陆镜像源），或让插件管理器执行
 `install_bundle @beiwen/dsh-session-cleaner`。安装后重启（客户端半只需刷新页面）即可生效。
 
-要求：DSH `>= 0.2.0-rc.1`（在 `0.2.0-rc.2` 上验证），Node `>= 22.15`（使用内置 `node:zlib` 的 Zstandard API）——**无第三方依赖、无需构建**。
+要求：DSH `>= 0.3.0-rc.2`（在 `0.3.0-rc.2` 上验证），Node `>= 22.15`（使用内置 `node:zlib` 的 Zstandard API）——**无第三方依赖、无需构建**。
 
 ### 本地开发
 
@@ -103,7 +108,7 @@ desktop profile 由 Electron 应用独占管理，命令行会拒绝；请用应
 dsh plugin --profile <name> add link:/absolute/path/to/dsh-session-cleaner
 ```
 
-卸载：设置 → 插件 → `dsh-session-cleaner` → 卸载，随后删除 profile 中残留的 junction。
+卸载：插件 → 已安装 → `dsh-session-cleaner` → 卸载，随后删除 profile 中残留的 junction。
 
 ## 接口（宿主半）
 
